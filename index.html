@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 不塑永續-淨灘</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB 50%, #E3C565 50%);
+            height: 100vh;
+        }
+
+        /* 頁首 */
+        header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+
+        h1 { margin: 0; font-size: 24px; color: #333; }
+        #score-board { font-size: 20px; font-weight: bold; background: white; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        /* 遊戲區域 */
+        #game-area {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50vh; /* 限定在下半部 */
+        }
+
+        .trash {
+            position: absolute;
+            cursor: pointer;
+            font-size: 30px;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        
+        .trash:hover { transform: scale(1.2); }
+
+        /* 勝利訊息 */
+        #message {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SDGs 不塑永續-淨灘</h1>
+    <div id="score-board">分數：0</div>
+</header>
+
+<div id="game-area"></div>
+
+<div id="message">
+    <h2>🎉 任務成功！</h2>
+    <p>你已經清除了所有海洋垃圾！</p>
+    <button onclick="location.reload()">前往下一關</button>
+</div>
+
+<script>
+    const trashTypes = [
+        { name: '保特瓶', icon: '🧴', score: 10 },
+        { name: '紙類餐盒', icon: '📦', score: 5 },
+        { name: '塑膠袋', icon: '🛍️', score: 8 },
+        { name: '保麗龍', icon: '🧊', score: 15 },
+        { name: '飲料杯', icon: '🥤', score: 7 },
+        { name: '漂流垃圾', icon: '🪵', score: 20 }
+    ];
+
+    let score = 0;
+    let remainingTrash = 50;
+    const gameArea = document.getElementById('game-area');
+    const scoreBoard = document.getElementById('score-board');
+    const message = document.getElementById('message');
+
+    // 產生 50 個垃圾
+    for (let i = 0; i < 50; i++) {
+        const type = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+        const trash = document.createElement('div');
+        trash.className = 'trash';
+        trash.innerHTML = type.icon;
+        trash.dataset.score = type.score;
+
+        // 隨機位置 (下半部: bottom 0~40%, left 0~95%)
+        const randomLeft = Math.random() * 95;
+        const randomBottom = Math.random() * 40;
+        const randomRotate = Math.random() * 360;
+
+        trash.style.left = `${randomLeft}%`;
+        trash.style.bottom = `${randomBottom}%`;
+        trash.style.transform = `rotate(${randomRotate}deg)`;
+
+        // 點擊事件
+        trash.addEventListener('click', function() {
+            score += parseInt(this.dataset.score);
+            scoreBoard.innerText = `分數：${score}`;
+            this.remove();
+            remainingTrash--;
+
+            if (remainingTrash === 0) {
+                message.style.display = 'block';
+            }
+        });
+
+        gameArea.appendChild(trash);
+    }
+</script>
+
+</body>
+</html>
